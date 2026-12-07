@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>SIGAP – Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1b2438;--mut:#5b6475;--line:#dde2ec;--navy:#14274e;--amb:#f2a900;--teal:#1f7a8c;--red:#c0392b;--grn:#2e8b57;--chip:#e8edf6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1424;--card:#172038;--ink:#e8ecf5;--mut:#9aa5bd;--line:#2a3555;--navy:#0a1020;--chip:#212c4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1424;--card:#172038;--ink:#e8ecf5;--mut:#9aa5bd;--line:#2a3555;--navy:#0a1020;--chip:#212c4a;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 16px 10px}
+.wrap{max-width:760px;margin:0 auto}
+.brand{display:flex;align-items:baseline;gap:10px}.brand b{font-size:24px;letter-spacing:1px}.brand span{font-size:12px;color:#c9d2e6}
+.roles{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.roles button{flex:1;min-width:90px;border:0;border-radius:8px;padding:8px;background:#ffffff1f;color:#fff;font-weight:600;cursor:pointer}
+.roles button.on{background:var(--amb);color:#14274e}
+main{padding:14px 16px 40px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:600}.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:80px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:8px;padding:10px 16px;background:var(--amb);color:#14274e;font-weight:700;cursor:pointer;font-size:15px}.btn.sec{background:var(--chip);color:var(--ink)}.btn.sm{padding:7px 12px;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px}.chk input{width:auto}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;background:var(--chip)}
+.Tinggi{background:#c0392b26;color:var(--red)}.Sedang{background:#f2a90033;color:#a87000}.Rendah{background:#2e8b5726;color:var(--grn)}
+@media(prefers-color-scheme:dark){.Sedang{color:#f2c14e}}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.mut{color:var(--mut);font-size:13px}
+.step{display:flex;gap:4px;margin:10px 0 4px}.step div{flex:1;height:6px;border-radius:3px;background:var(--line)}.step div.on{background:var(--teal)}
+.stl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:12px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.stat b{font-size:24px;display:block}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bar i{display:block;height:10px;border-radius:5px;background:var(--teal)}.bar span:first-child{width:90px}
+.late{color:var(--red);font-weight:700;font-size:12px}.stars button{border:0;background:none;font-size:22px;cursor:pointer;color:var(--amb);padding:0 2px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90%}
+img.ph{max-width:100%;max-height:140px;border-radius:8px;margin-top:8px}.empty{text-align:center;color:var(--mut);padding:24px}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><b>SIGAP</b><span>Sistem Informasi Gerak Aduan dan Penanganan</span></div>
+<div class="roles" id="roles"></div></div></header>
+<main><div class="wrap" id="app"></div></main><div id="tt"></div>
+<script>
+const H=3600000,SLA={Tinggi:24,Sedang:72,Rendah:168};
+const FAC=[['Keran / pipa air','Tinggi'],['Kunci kamar','Tinggi'],['Listrik / stopkontak','Tinggi'],['AC / kipas','Sedang'],['Lampu','Sedang'],['WiFi','Sedang'],['Lainnya','Rendah']];
+const STAFF=['Pak Andi (Listrik & air)','Bu Sari (Kebersihan)','Pak Dedi (Jaringan & IT)'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const now=Date.now();
+let T=[{id:'SG-001',fac:'Keran / pipa air',loc:'Kamar mandi B-203',desc:'Keran bocor terus-menerus.',room:'B-203',name:'Penghuni Demo',anon:0,prio:'Tinggi',status:'Diproses',created:now-30*H,assigned:STAFF[0],mine:1},
+{id:'SG-002',fac:'Lampu',loc:'Kamar mandi lantai 2',desc:'Lampu mati sejak kemarin.',room:'C-114',name:'Rizky',anon:0,prio:'Sedang',status:'Diterima',created:now-5*H},
+{id:'SG-003',fac:'WiFi',loc:'Lantai 3',desc:'Sinyal lemah di ujung koridor.',room:'A-310',name:'Salsa',anon:0,prio:'Sedang',status:'Selesai',created:now-80*H,done:now-50*H,assigned:STAFF[2],rating:4},
+{id:'SG-004',fac:'AC / kipas',loc:'Kamar B-203',desc:'Kipas angin berbunyi keras.',room:'B-203',name:'Penghuni Demo',anon:0,prio:'Sedang',status:'Selesai',created:now-60*H,done:now-36*H,assigned:STAFF[0],mine:1}];
+try{const s=JSON.parse(localStorage.getItem('sigap-v1')||'null');if(Array.isArray(s)&&s.length)T=s}catch(e){}
+const save=()=>{try{localStorage.setItem('sigap-v1',JSON.stringify(T.map(t=>({...t,photo:undefined}))))}catch(e){}};
+let S={role:'penghuni',tab:'lapor',staff:STAFF[0],photo:null};
+const ago=t=>{const h=Math.round((Date.now()-t)/H);return h<1?'baru saja':h<48?h+' jam lalu':Math.round(h/24)+' hari lalu'};
+const late=t=>t.status!=='Selesai'&&(Date.now()-t.created)/H>SLA[t.prio];
+const ord={Tinggi:0,Sedang:1,Rendah:2};
+const stepper=t=>{const i=['Diterima','Diproses','Selesai'].indexOf(t.status);return `<div class="step">${[0,1,2].map(k=>`<div class="${k<=i?'on':''}"></div>`).join('')}</div><div class="stl"><span>Diterima</span><span>Diproses</span><span>Selesai</span></div>`};
+function toast(m){const e=document.getElementById('tt');e.innerHTML=`<div class="toast">${esc(m)}</div>`;setTimeout(()=>e.innerHTML='',2600)}
+function tk(t,extra=''){return `<div class="card"><div class="top"><div><b>${esc(t.id)} · ${esc(t.fac)}</b><div class="mut">${esc(t.loc)} · ${t.anon?'Anonim':esc(t.name)+' ('+esc(t.room)+')'} · ${ago(t.created)}</div></div><div><span class="badge ${t.prio}">${t.prio}</span></div></div><p style="margin:8px 0 0">${esc(t.desc)}</p>${t.photo?`<img class="ph" src="${t.photo}" alt="Foto">`:''}${late(t)?'<div class="late">⚠ Melewati batas waktu penanganan ('+SLA[t.prio]+' jam)</div>':''}${t.assigned?`<div class="mut">Petugas: ${esc(t.assigned)}</div>`:''}${stepper(t)}${extra}</div>`}
+function vPenghuni(){
+ let h=`<div class="tabs"><button data-act="tab" data-v="lapor" class="${S.tab=='lapor'?'on':''}">Buat laporan</button><button data-act="tab" data-v="saya" class="${S.tab=='saya'?'on':''}">Laporan saya</button></div>`;
+ if(S.tab=='lapor')return h+`<div class="card"><h2>Laporkan kerusakan</h2>
+ <p class="mut" style="margin-top:0">Tip: di versi lengkap, laporan bisa dibuka dengan memindai kode QR di fasilitas.</p>
+ <div class="row"><div><label>Nama</label><input id="f-name" value="Penghuni Demo"></div><div><label>Nomor kamar</label><input id="f-room" value="B-203"></div></div>
+ <label>Jenis fasilitas</label><select id="f-fac">${FAC.map(f=>`<option>${f[0]}</option>`).join('')}</select>
+ <label>Lokasi detail</label><input id="f-loc" placeholder="Contoh: kamar mandi lantai 2">
+ <label>Deskripsi</label><textarea id="f-desc" placeholder="Jelaskan kerusakannya"></textarea>
+ <label>Foto bukti (opsional)</label><input type="file" id="f-photo" accept="image/*"><div id="pv"></div>
+ <label class="chk"><input type="checkbox" id="f-danger"> Berbahaya (korsleting, bocor besar, dll.)</label>
+ <label class="chk"><input type="checkbox" id="f-anon"> Kirim secara anonim</label>
+ <p class="mut">Prioritas ditentukan otomatis dari jenis fasilitas dan tingkat bahaya.</p>
+ <button class="btn" data-act="submit">Kirim laporan</button></div>`;
+ const m=T.filter(t=>t.mine).sort((a,b)=>b.created-a.created);
+ return h+(m.length?m.map(t=>tk(t,t.status=='Selesai'?(t.rating?`<div class="mut" style="margin-top:8px">Penilaian Anda: ${'★'.repeat(t.rating)}${'☆'.repeat(5-t.rating)}</div>`:`<div style="margin-top:8px"><div class="mut">Laporan selesai. Beri penilaian:</div><div class="stars">${[1,2,3,4,5].map(v=>`<button data-act="rate" data-id="${t.id}" data-v="${v}">★</button>`).join('')}</div></div>`):'')).join(''):'<div class="empty">Belum ada laporan.</div>');
+}
+function vPengelola(){
+ const d=T.filter(t=>t.status=='Selesai'),op=T.filter(t=>t.status!='Selesai');
+ const avg=d.length?Math.round(d.reduce((a,t)=>a+(t.done-t.created)/H,0)/d.length):0;
+ const rt=T.filter(t=>t.rating),ar=rt.length?(rt.reduce((a,t)=>a+t.rating,0)/rt.length).toFixed(1):'–';
+ const by={};T.forEach(t=>by[t.fac]=(by[t.fac]||0)+1);const mx=Math.max(...Object.values(by));
+ let h=`<div class="stats"><div class="stat"><b>${T.length}</b>Total laporan</div><div class="stat"><b>${T.filter(t=>t.status=='Diterima').length}</b>Menunggu verifikasi</div><div class="stat"><b>${avg} jam</b>Rata-rata penyelesaian</div><div class="stat"><b>${op.filter(late).length}</b>Terlambat</div><div class="stat"><b>${ar}</b>Kepuasan (1–5)</div></div>
+ <div class="card"><h2>Fasilitas yang paling sering dilaporkan</h2>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><i style="width:${v/mx*55}%"></i><span>${v}</span></div>`).join('')}</div><h2>Daftar laporan</h2>`;
+ const L=[...op].sort((a,b)=>ord[a.prio]-ord[b.prio]||a.created-b.created).concat(d);
+ return h+L.map(t=>tk(t,t.status=='Diterima'?`<div class="row" style="margin-top:10px"><select id="as-${t.id}">${STAFF.map(s=>`<option>${s}</option>`).join('')}</select><button class="btn sm" data-act="assign" data-id="${t.id}">Verifikasi & tugaskan</button></div>`:'')).join('');
+}
+function vPetugas(){
+ const m=T.filter(t=>t.assigned==S.staff&&t.status=='Diproses');
+ return `<div class="card"><label style="margin:0 0 4px">Masuk sebagai</label><select id="sel-staff">${STAFF.map(s=>`<option ${s==S.staff?'selected':''}>${s}</option>`).join('')}</select></div><h2>Tugas aktif</h2>`+(m.length?m.map(t=>tk(t,`<input id="nt-${t.id}" placeholder="Catatan penyelesaian (opsional)" style="margin-top:10px"><button class="btn sm" style="margin-top:8px" data-act="done" data-id="${t.id}">Tandai selesai</button>`)).join(''):'<div class="empty">Tidak ada tugas aktif. Minta pengelola menugaskan laporan.</div>');
+}
+function render(){
+ document.getElementById('roles').innerHTML=[['penghuni','Penghuni'],['pengelola','Pengelola'],['petugas','Petugas']].map(r=>`<button data-act="role" data-v="${r[0]}" class="${S.role==r[0]?'on':''}">${r[1]}</button>`).join('');
+ document.getElementById('app').innerHTML=S.role=='penghuni'?vPenghuni():S.role=='pengelola'?vPengelola():vPetugas();
+ const f=document.getElementById('f-photo');if(f)f.onchange=e=>{const fl=e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{S.photo=r.result;document.getElementById('pv').innerHTML=`<img class="ph" src="${S.photo}" alt="Pratinjau">`};r.readAsDataURL(fl)};
+ const sf=document.getElementById('sel-staff');if(sf)sf.onchange=e=>{S.staff=e.target.value;render()};
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id,t=T.find(x=>x.id==id);
+ if(a=='role'){S.role=v;S.tab='lapor';render()}
+ else if(a=='tab'){S.tab=v;render()}
+ else if(a=='submit'){const g=i=>document.getElementById(i);const loc=g('f-loc').value.trim(),desc=g('f-desc').value.trim();
+  if(!loc||!desc){toast('Lokasi dan deskripsi wajib diisi');return}
+  const fac=g('f-fac').value;let prio=FAC.find(f=>f[0]==fac)[1];if(g('f-danger').checked)prio='Tinggi';
+  const n=T.length+1;T.push({id:'SG-'+String(n).padStart(3,'0'),fac,loc,desc,room:g('f-room').value.trim()||'-',name:g('f-name').value.trim()||'Penghuni',anon:g('f-anon').checked?1:0,prio,status:'Diterima',created:Date.now(),mine:1,photo:S.photo});
+  S.photo=null;S.tab='saya';save();render();toast('Laporan terkirim. Prioritas: '+prio)}
+ else if(a=='assign'){t.status='Diproses';t.assigned=document.getElementById('as-'+id).value;save();render();toast('Ditugaskan ke '+t.assigned)}
+ else if(a=='done'){t.status='Selesai';t.done=Date.now();const n=document.getElementById('nt-'+id).value.trim();if(n)t.desc+=' [Catatan petugas: '+n+']';save();render();toast('Laporan ditandai selesai')}
+ else if(a=='rate'){t.rating=+v;save();render();toast('Terima kasih atas penilaiannya')}
+});
+render();
+</script></body></html>
